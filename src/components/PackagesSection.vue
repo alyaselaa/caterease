@@ -87,15 +87,15 @@ const packages = [
                 {{ item.price }}
               </span>
 
-              <a
-                href="#contact"
-                class="bg-[#74243d] text-white
-                       px-5 py-3 rounded-full
-                       text-sm font-semibold
-                       hover:bg-[#55182d] transition"
-              >
-                Order Now
-              </a>
+<RouterLink
+  :to="`/order/${item.id}`"
+  class="bg-[#74243d] text-white
+         px-5 py-3 rounded-full
+         text-sm font-semibold
+         hover:bg-[#55182d] transition"
+>
+  Order Now
+</RouterLink>
             </div>
           </div>
         </article>
