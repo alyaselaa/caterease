@@ -10,7 +10,7 @@ const form = reactive({
 })
 
 function sendMessage() {
-  const recipient = 'EMAIL_BISNIS_VALID@gmail.com'
+  const recipient = 'caterease@gmail.com'
 
   const subject = encodeURIComponent(
     `CaterEase Inquiry from ${form.name}`
@@ -68,7 +68,7 @@ function sendMessage() {
 
         <div class="mt-8 space-y-4 text-[#6f6062]">
           <p>📍 Pekanbaru, Indonesia</p>
-          <p>✉️ hello@caterease.example</p>
+          <p>✉️ caterease@gmail.com</p>
           <p>🕒 Monday - Saturday</p>
         </div>
       </div>

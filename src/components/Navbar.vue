@@ -1,80 +1,159 @@
-
 <script setup>
 import { ref } from 'vue'
 
 const isMenuOpen = ref(false)
 
-function closeMenu() {
+const menus = [
+  { name: 'Home', path: '/' },
+  { name: 'About Us', path: '/about' },
+  { name: 'Packages', path: '/packages' },
+  { name: 'Why Us', path: '/why-us' },
+  { name: 'Contact', path: '/contact' }
+]
+
+const closeMenu = () => {
   isMenuOpen.value = false
 }
 </script>
 
 <template>
-  <header class="sticky top-0 z-50 bg-[#fffaf6] border-b border-[#eee3df]">
-    <div class="max-w-7xl mx-auto px-6 lg:px-10">
-      <div class="flex items-center justify-between h-20 gap-4">
+  <nav
+    class="sticky top-0 z-50 w-full bg-[#fffaf6]
+           shadow-sm"
+  >
+    <div
+      class="max-w-7xl mx-auto px-6 lg:px-12
+             h-20 flex items-center justify-between"
+    >
 
-        <!-- Logo -->
-        <a
-          href="#home"
-          class="text-3xl font-bold text-[#74243d]"
-          @click="closeMenu"
+      <!-- Logo -->
+      <RouterLink
+        to="/"
+        @click="closeMenu"
+        class="text-2xl font-bold text-[#a34e25]
+               hover:text-orange-600 transition-colors
+               duration-300"
+      >
+        CaterEase
+      </RouterLink>
+
+      <!-- Desktop Menu -->
+      <div class="hidden md:flex items-center gap-8">
+
+        <RouterLink
+          v-for="menu in menus"
+          :key="menu.path"
+          :to="menu.path"
+          exact-active-class="!text-[#a34e25] font-semibold"
+          class="relative group py-2 text-gray-700
+                 font-medium hover:text-[#a34e25]
+                 transition-colors duration-300"
         >
-          Cater<span class="text-[#c58a59]">Ease.</span>
-        </a>
+          {{ menu.name }}
 
-        <!-- Desktop Navigation -->
-        <nav class="hidden md:flex items-center gap-8 text-sm font-semibold">
-          <a href="#home" class="hover:text-[#a84c68]">Home</a>
-          <a href="#about" class="hover:text-[#a84c68]">About Us</a>
-          <a href="#packages" class="hover:text-[#a84c68]">Packages</a>
-          <a href="#why-us" class="hover:text-[#a84c68]">Why Us</a>
-          <a href="#contact" class="hover:text-[#a84c68]">Contact</a>
-        </nav>
+          <span
+            class="absolute bottom-0 left-0 h-0.5
+                   w-0 bg-[#a34e25]
+                   group-hover:w-full
+                   transition-all duration-300"
+          ></span>
 
-        <!-- Desktop Button -->
-        <a
-          href="#packages"
-          class="hidden md:inline-flex bg-[#74243d] text-white
-                 px-6 py-3 rounded-full text-sm font-semibold
-                 hover:bg-[#55182d] transition"
-        >
-          Order Now
-        </a>
+        </RouterLink>
 
-        <!-- Mobile Hamburger -->
-        <button
-          type="button"
-          class="md:hidden text-3xl text-[#74243d]"
-          :aria-expanded="isMenuOpen"
-          aria-label="Toggle navigation menu"
-          @click="isMenuOpen = !isMenuOpen"
-        >
-          {{ isMenuOpen ? '✕' : '☰' }}
-        </button>
       </div>
 
-      <!-- Mobile Navigation -->
-      <nav
-        v-if="isMenuOpen"
-        class="md:hidden flex flex-col gap-5 pb-6
-               text-sm font-semibold"
+      <!-- Desktop CTA -->
+      <RouterLink
+        to="/packages"
+        class="hidden md:inline-flex bg-[#a34e25]
+               text-white px-6 py-3 rounded-full
+               font-medium hover:bg-[#803b1b]
+               hover:shadow-lg transition-all
+               duration-300"
       >
-        <a href="#home" @click="closeMenu">Home</a>
-        <a href="#about" @click="closeMenu">About Us</a>
-        <a href="#packages" @click="closeMenu">Packages</a>
-        <a href="#why-us" @click="closeMenu">Why Us</a>
-        <a href="#contact" @click="closeMenu">Contact</a>
+        Explore Menu
+      </RouterLink>
 
-        <a
-          href="#packages"
-          class="bg-[#74243d] text-white text-center
-                 py-3 rounded-full"
-          @click="closeMenu"
+      <!-- Hamburger Button -->
+      <button
+        type="button"
+        @click="isMenuOpen = !isMenuOpen"
+        :aria-expanded="isMenuOpen"
+        aria-controls="mobile-menu"
+        aria-label="Toggle navigation menu"
+        class="md:hidden p-2 text-[#a34e25]
+               hover:bg-orange-100 rounded-lg
+               transition-colors duration-300"
+      >
+
+        <svg
+          v-if="!isMenuOpen"
+          class="w-7 h-7"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
         >
-          Order Now
-        </a>
-      </nav>
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 6h16M4 12h16M4 18h16"
+          />
+        </svg>
+
+        <svg
+          v-else
+          class="w-7 h-7"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+
+      </button>
+
     </div>
-  </header>
+
+    <!-- Mobile Menu -->
+    <div
+      v-if="isMenuOpen"
+      id="mobile-menu"
+      class="md:hidden bg-[#fffaf6]
+             border-t border-orange-100
+             px-6 py-5 space-y-2"
+    >
+
+      <RouterLink
+        v-for="menu in menus"
+        :key="menu.path"
+        :to="menu.path"
+        @click="closeMenu"
+        exact-active-class="!bg-orange-100 !text-[#a34e25] font-semibold"
+        class="block px-4 py-3 rounded-lg
+               text-gray-700 hover:bg-orange-100
+               hover:text-[#a34e25]
+               transition-all duration-300"
+      >
+        {{ menu.name }}
+      </RouterLink>
+
+      <RouterLink
+        to="/packages"
+        @click="closeMenu"
+        class="block text-center bg-[#a34e25]
+               text-white px-5 py-3 rounded-full
+               hover:bg-[#803b1b]
+               transition-colors duration-300"
+      >
+        Explore Menu
+      </RouterLink>
+
+    </div>
+  </nav>
 </template>
