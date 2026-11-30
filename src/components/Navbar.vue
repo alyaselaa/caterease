@@ -14,14 +14,18 @@ function closeMenu() {
     <div class="max-w-7xl mx-auto px-6 lg:px-10">
       <div class="flex items-center justify-between h-20 gap-4">
 
-        <!-- Logo -->
-        <a
-          href="#home"
-          class="text-3xl font-bold text-[#74243d]"
-          @click="closeMenu"
-        >
-          Cater<span class="text-[#c58a59]">Ease.</span>
-        </a>
+        <!-- Logo Caterease -->
+      <a
+        href="#home"
+        class="flex items-center"
+        @click="closeMenu"
+      >
+      <img
+        src="/logo.png"
+        alt="Caterease Logo"
+        class="h-16 w-auto object-contain"
+          />
+      </a>
 
         <!-- Desktop Navigation -->
         <nav class="hidden md:flex items-center gap-8 text-sm font-semibold">
