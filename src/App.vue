@@ -1,24 +1,21 @@
-
 <script setup>
+import { useRoute } from 'vue-router'
 import Navbar from './components/Navbar.vue'
-import HeroSection from './components/HeroSection.vue'
-import AboutSection from './components/AboutSection.vue'
-import PackagesSection from './components/PackagesSection.vue'
-import WhyChooseUs from './components/WhyChooseUs.vue'
-import ContactSection from './components/ContactSection.vue'
 import FooterSection from './components/FooterSection.vue'
+
+const route = useRoute()
 </script>
 
 <template>
-  <Navbar />
+  <div class="min-h-screen flex flex-col bg-[#fffaf6]">
 
-  <main>
-    <HeroSection />
-    <AboutSection />
-    <PackagesSection />
-    <WhyChooseUs />
-    <ContactSection />
-  </main>
+    <Navbar v-if="!route.meta.hideLayout" />
 
-  <FooterSection />
+    <main class="flex-1">
+      <RouterView />
+    </main>
+
+    <FooterSection v-if="!route.meta.hideLayout" />
+
+  </div>
 </template>

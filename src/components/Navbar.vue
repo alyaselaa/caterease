@@ -1,84 +1,184 @@
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+const route = useRoute()
+const router = useRouter()
 
 const isMenuOpen = ref(false)
 
-function closeMenu() {
+const menus = [
+  { name: 'Home', path: '/' },
+  { name: 'About Us', path: '/about' },
+  { name: 'Packages', path: '/packages' },
+  { name: 'Why Us', path: '/why-us' },
+  { name: 'Contact', path: '/contact' }
+]
+
+const user = ref(
+  localStorage.getItem('caterease_user') ||
+  sessionStorage.getItem('caterease_user')
+)
+
+const isLoggedIn = computed(() => !!user.value)
+
+const closeMenu = () => {
   isMenuOpen.value = false
+}
+
+watch(
+  () => route.fullPath,
+  () => {
+    user.value =
+      localStorage.getItem('caterease_user') ||
+      sessionStorage.getItem('caterease_user')
+
+    closeMenu()
+  }
+)
+
+const handleLogout = () => {
+  localStorage.removeItem('caterease_user')
+  sessionStorage.removeItem('caterease_user')
+
+  user.value = null
+  closeMenu()
+
+  router.push('/')
 }
 </script>
 
 <template>
-  <header class="sticky top-0 z-50 bg-[#fffaf6] border-b border-[#eee3df]">
-    <div class="max-w-7xl mx-auto px-6 lg:px-10">
-      <div class="flex items-center justify-between h-20 gap-4">
+  <nav class="sticky top-0 z-50 w-full bg-[#fffaf6] shadow-sm">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
 
-        <!-- Logo Caterease -->
-      <a
-        href="#home"
-        class="flex items-center"
-        @click="closeMenu"
-      >
-      <img
-        src="/logo.png"
-        alt="Caterease Logo"
-        class="h-16 w-auto object-contain"
-          />
-      </a>
+      <!-- LOGO CATEREASE -->
+      <RouterLink to="/" class="flex items-center" @click="closeMenu">
+        <img
+          src="/logo.png"
+          alt="Caterease Logo"
+          class="h-16 w-auto object-contain"
+        />
+      </RouterLink>
 
-        <!-- Desktop Navigation -->
-        <nav class="hidden md:flex items-center gap-8 text-sm font-semibold">
-          <a href="#home" class="hover:text-[#a84c68]">Home</a>
-          <a href="#about" class="hover:text-[#a84c68]">About Us</a>
-          <a href="#packages" class="hover:text-[#a84c68]">Packages</a>
-          <a href="#why-us" class="hover:text-[#a84c68]">Why Us</a>
-          <a href="#contact" class="hover:text-[#a84c68]">Contact</a>
-        </nav>
-
-        <!-- Desktop Button -->
-        <a
-          href="#packages"
-          class="hidden md:inline-flex bg-[#74243d] text-white
-                 px-6 py-3 rounded-full text-sm font-semibold
-                 hover:bg-[#55182d] transition"
+      <!-- DESKTOP NAVIGATION -->
+      <div class="hidden lg:flex items-center gap-8">
+        <RouterLink
+          v-for="menu in menus"
+          :key="menu.path"
+          :to="menu.path"
+          class="relative group py-2 font-medium text-gray-700 hover:text-[#a34e25] transition-colors duration-300"
+          :class="{
+            'text-[#a34e25] font-semibold': route.path === menu.path
+          }"
         >
-          Order Now
-        </a>
+          {{ menu.name }}
 
-        <!-- Mobile Hamburger -->
+          <span
+            class="absolute bottom-0 left-0 h-0.5 bg-[#a34e25] transition-all duration-300"
+            :class="route.path === menu.path ? 'w-full' : 'w-0 group-hover:w-full'"
+          ></span>
+        </RouterLink>
+      </div>
+
+      <!-- DESKTOP LOGIN / LOGOUT -->
+      <div class="hidden lg:flex items-center gap-4">
+        <RouterLink
+          v-if="!isLoggedIn"
+          to="/login"
+          class="bg-[#a34e25] text-white px-7 py-3 rounded-full font-semibold hover:bg-[#803b1b] hover:shadow-lg transition-all duration-300"
+        >
+          Sign In
+        </RouterLink>
+
         <button
+          v-else
           type="button"
-          class="md:hidden text-3xl text-[#74243d]"
-          :aria-expanded="isMenuOpen"
-          aria-label="Toggle navigation menu"
-          @click="isMenuOpen = !isMenuOpen"
+          @click="handleLogout"
+          class="border border-[#a34e25] text-[#a34e25] px-7 py-3 rounded-full font-semibold cursor-pointer hover:bg-[#a34e25] hover:text-white transition-all duration-300"
         >
-          {{ isMenuOpen ? '✕' : '☰' }}
+          Logout
         </button>
       </div>
 
-      <!-- Mobile Navigation -->
-      <nav
-        v-if="isMenuOpen"
-        class="md:hidden flex flex-col gap-5 pb-6
-               text-sm font-semibold"
+      <!-- HAMBURGER BUTTON -->
+      <button
+        type="button"
+        @click="isMenuOpen = !isMenuOpen"
+        :aria-expanded="isMenuOpen"
+        aria-controls="mobile-menu"
+        aria-label="Toggle navigation menu"
+        class="lg:hidden p-2 rounded-lg text-[#a34e25] hover:bg-orange-100 transition-colors duration-300 cursor-pointer"
       >
-        <a href="#home" @click="closeMenu">Home</a>
-        <a href="#about" @click="closeMenu">About Us</a>
-        <a href="#packages" @click="closeMenu">Packages</a>
-        <a href="#why-us" @click="closeMenu">Why Us</a>
-        <a href="#contact" @click="closeMenu">Contact</a>
-
-        <a
-          href="#packages"
-          class="bg-[#74243d] text-white text-center
-                 py-3 rounded-full"
-          @click="closeMenu"
+        <svg
+          v-if="!isMenuOpen"
+          class="w-7 h-7"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
         >
-          Order Now
-        </a>
-      </nav>
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 6h16M4 12h16M4 18h16"
+          />
+        </svg>
+
+        <svg
+          v-else
+          class="w-7 h-7"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
     </div>
-  </header>
+
+    <!-- MOBILE NAVIGATION -->
+    <div
+      v-if="isMenuOpen"
+      id="mobile-menu"
+      class="lg:hidden bg-[#fffaf6] border-t border-orange-100 px-6 py-5 space-y-2 shadow-md"
+    >
+      <RouterLink
+        v-for="menu in menus"
+        :key="menu.path"
+        :to="menu.path"
+        @click="closeMenu"
+        class="block px-4 py-3 rounded-xl font-medium text-gray-700 hover:bg-orange-100 hover:text-[#a34e25] transition-all duration-300"
+        :class="{
+          'bg-orange-100 text-[#a34e25] font-semibold': route.path === menu.path
+        }"
+      >
+        {{ menu.name }}
+      </RouterLink>
+
+      <RouterLink
+        v-if="!isLoggedIn"
+        to="/login"
+        @click="closeMenu"
+        class="block text-center mt-4 bg-[#a34e25] text-white px-6 py-3 rounded-full font-semibold hover:bg-[#803b1b] transition-all duration-300"
+      >
+        Sign In
+      </RouterLink>
+
+      <button
+        v-else
+        type="button"
+        @click="handleLogout"
+        class="w-full mt-4 px-6 py-3 rounded-full font-semibold border border-[#a34e25] text-[#a34e25] cursor-pointer hover:bg-[#a34e25] hover:text-white transition-all duration-300"
+      >
+        Logout
+      </button>
+    </div>
+  </nav>
 </template>
